@@ -173,16 +173,18 @@ const getPageTotal = (response) => {
   return safeList(pageData).length
 }
 
-// Tỉ lệ hoàn thành = số đơn COMPLETED / tổng số đơn đăng ký (tính theo %)
+// Tỉ lệ hoàn thành = COMPLETED / (COMPLETED + CANCELLED): chỉ tính trên các đơn đã kết thúc,
+// bỏ qua đơn đang chờ thanh toán / chờ Buddy / chưa tới ngày đi (tính theo %)
 export const mapCompletionStats = ({ totalResponse, completedResponse, cancelledResponse }) => {
   const total = getPageTotal(totalResponse)
   const completed = getPageTotal(completedResponse)
   if (total == null || completed == null) return null
 
   const cancelled = getPageTotal(cancelledResponse) ?? 0
-  const rate = total > 0 ? Math.round((completed / total) * 1000) / 10 : 0
+  const ended = completed + cancelled
+  const rate = ended > 0 ? Math.round((completed / ended) * 1000) / 10 : 0
 
-  return { total, completed, cancelled, rate }
+  return { total, completed, cancelled, ended, rate }
 }
 
 // BuddyResponse: buddyId, userId, fullName, bio, experience, introduction, avatarUrl, averageRating, totalReviews
