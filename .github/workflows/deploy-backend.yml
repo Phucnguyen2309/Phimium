@@ -44,7 +44,8 @@ jobs:
       - name: Configure SSH
         env:
           SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          # Public host key verified against the locally trusted known_hosts entry.
+          KNOWN_HOSTS: '[103.162.30.48]:26266 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFAGCeBrIaSFr7ALKQbk8kEWX8jQ7NZ46MqFPh/l6c1O'
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
