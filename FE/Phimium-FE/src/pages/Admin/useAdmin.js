@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { ADMIN_TABS } from '@/constants/admin.js'
+import { ADMIN_TABS, REGISTRATION_STATUS } from '@/constants/admin.js'
 import activityService from '@/services/activityService.js'
 import adminService from '@/services/adminService.js'
 import { getErrorMessage, getResponseData } from '@/utils/response.js'
@@ -14,6 +14,7 @@ import {
   mapAdminFeedbacksResponse,
   mapAdminPaymentsResponse,
   mapAdminUsersResponse,
+  mapCompletionStats,
   mapDashboardStats,
 } from './adminMapper.js'
 
@@ -32,6 +33,21 @@ const getInitialAdminTab = () => {
     // ignore
   }
   return ADMIN_TABS.overview
+}
+
+// Đếm đơn theo trạng thái (size: 1 để chỉ lấy totalElements) -> tỉ lệ hoàn thành
+const fetchCompletionStats = async () => {
+  const [totalResponse, completedResponse, cancelledResponse] = await Promise.all([
+    adminService.getRegistrations({ size: 1 }).catch(() => null),
+    adminService
+      .getRegistrations({ size: 1, status: REGISTRATION_STATUS.completed })
+      .catch(() => null),
+    adminService
+      .getRegistrations({ size: 1, status: REGISTRATION_STATUS.cancelled })
+      .catch(() => null),
+  ])
+
+  return mapCompletionStats({ totalResponse, completedResponse, cancelledResponse })
 }
 
 export function useAdmin() {
@@ -58,6 +74,8 @@ export function useAdmin() {
   const [coupons, setCoupons] = useState([])
   const [payments, setPayments] = useState([])
   const [feedbacks, setFeedbacks] = useState([])
+  const [completedBookings, setCompletedBookings] = useState([])
+  const [completionStats, setCompletionStats] = useState(null)
 
   // Modal states
   const [isActivityModalOpen, setIsActivityModalOpen] = useState(false)
@@ -135,6 +153,18 @@ export function useAdmin() {
     keyword: '',
   })
 
+  // 6. Phân trang đơn đã hoàn thành (Server-side, status = COMPLETED)
+  const [completedFilters, setCompletedFilters] = useState({
+    page: 0,
+    size: 10,
+  })
+  const [completedPagination, setCompletedPagination] = useState({
+    page: 0,
+    size: 10,
+    totalPages: 1,
+    totalElements: 0,
+  })
+
   // Đổi tab từ UI
   const handleSelectTab = (tab) => {
     if (tab !== activeTab) {
@@ -196,12 +226,14 @@ export function useAdmin() {
     const fetchData = async () => {
       try {
         if (activeTab === ADMIN_TABS.overview) {
-          const [summaryRes, departuresRes, registrationsRes] = await Promise.all([
+          const [summaryRes, departuresRes, registrationsRes, stats] = await Promise.all([
             adminService.getDashboardSummary().catch(() => null),
             adminService.getDepartures().catch(() => null),
             adminService.getRegistrations({ size: 10 }).catch(() => null),
+            fetchCompletionStats().catch(() => null),
           ])
           if (isMounted) {
+            setCompletionStats(stats)
             const mappedSummary = mapDashboardStats(summaryRes)
             const mappedBookings = mapAdminBookingsResponse(registrationsRes)
             if (mappedBookings && mappedBookings.length > 0) {
@@ -278,6 +310,31 @@ export function useAdmin() {
               totalPages: pageData?.totalPages ?? 1,
               totalElements: pageData?.totalElements ?? content.length,
             })
+          }
+        } else if (activeTab === ADMIN_TABS.completed) {
+          const [res, stats] = await Promise.all([
+            adminService.getRegistrations({
+              page: completedFilters.page,
+              size: completedFilters.size,
+              status: REGISTRATION_STATUS.completed,
+            }),
+            fetchCompletionStats().catch(() => null),
+          ])
+          if (isMounted) {
+            const pageData = res?.data?.data ?? res?.data ?? res
+            const content = pageData?.content ?? (Array.isArray(pageData) ? pageData : [])
+            setCompletedBookings(
+              mapAdminBookingsResponse(content).filter(
+                (booking) => booking?.status === REGISTRATION_STATUS.completed,
+              ),
+            )
+            setCompletedPagination({
+              page: pageData?.number ?? completedFilters.page,
+              size: pageData?.size ?? completedFilters.size,
+              totalPages: pageData?.totalPages ?? 1,
+              totalElements: pageData?.totalElements ?? content.length,
+            })
+            setCompletionStats(stats)
           }
         } else if (activeTab === ADMIN_TABS.buddies) {
           const params = {
@@ -391,6 +448,8 @@ export function useAdmin() {
     bookingFilters.size,
     bookingFilters.status,
     bookingFilters.activityId,
+    completedFilters.page,
+    completedFilters.size,
     buddyFilters.status,
   ])
 
@@ -410,6 +469,9 @@ export function useAdmin() {
   const handleBookingPageChange = (page) => setBookingFilters((prev) => ({ ...prev, page }))
   const handleBookingSizeChange = (size) => setBookingFilters((prev) => ({ ...prev, size, page: 0 }))
   const handleBookingFiltersChange = (newFilters) => setBookingFilters((prev) => ({ ...prev, ...newFilters, page: 0 }))
+
+  const handleCompletedPageChange = (page) => setCompletedFilters((prev) => ({ ...prev, page }))
+  const handleCompletedSizeChange = (size) => setCompletedFilters((prev) => ({ ...prev, size, page: 0 }))
 
   const handleBuddyFiltersChange = (newFilters) => setBuddyFilters((prev) => ({ ...prev, ...newFilters }))
 
@@ -819,6 +881,8 @@ export function useAdmin() {
     coupons,
     payments,
     feedbacks,
+    completedBookings,
+    completionStats,
     isActivityModalOpen,
     setIsActivityModalOpen,
     handleCreateActivity,
@@ -876,6 +940,10 @@ export function useAdmin() {
     handleBookingPageChange,
     handleBookingSizeChange,
     handleBookingFiltersChange,
+
+    completedPagination,
+    handleCompletedPageChange,
+    handleCompletedSizeChange,
 
     buddyFilters,
     handleBuddyFiltersChange,

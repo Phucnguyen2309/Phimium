@@ -2,6 +2,7 @@ export const ADMIN_TABS = {
   overview: 'OVERVIEW',
   activities: 'ACTIVITIES',
   bookings: 'BOOKINGS',
+  completed: 'COMPLETED',
   buddies: 'BUDDIES',
   users: 'USERS',
   coupons: 'COUPONS',
@@ -13,12 +14,19 @@ export const ADMIN_TAB_ITEMS = [
   { id: ADMIN_TABS.overview, labelKey: 'admin.tabs.overview', icon: 'chart' },
   { id: ADMIN_TABS.activities, labelKey: 'admin.tabs.activities', icon: 'compass' },
   { id: ADMIN_TABS.bookings, labelKey: 'admin.tabs.bookings', icon: 'ticket' },
+  { id: ADMIN_TABS.completed, labelKey: 'admin.tabs.completed', icon: 'checkCircle' },
   { id: ADMIN_TABS.buddies, labelKey: 'admin.tabs.buddies', icon: 'badgeCheck' },
   { id: ADMIN_TABS.users, labelKey: 'admin.tabs.users', icon: 'users' },
   { id: ADMIN_TABS.coupons, labelKey: 'admin.tabs.coupons', icon: 'tag' },
   { id: ADMIN_TABS.payments, labelKey: 'admin.tabs.payments', icon: 'creditCard' },
   { id: ADMIN_TABS.feedbacks, labelKey: 'admin.tabs.feedbacks', icon: 'star' },
 ]
+
+// Trạng thái đơn đăng ký dùng để đếm tỉ lệ hoàn thành
+export const REGISTRATION_STATUS = {
+  completed: 'COMPLETED',
+  cancelled: 'CANCELLED',
+}
 
 export const BADGE_STYLES = {
   success: 'bg-emerald-50 text-emerald-700 border-emerald-200',

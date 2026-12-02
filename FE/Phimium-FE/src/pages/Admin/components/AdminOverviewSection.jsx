@@ -3,10 +3,12 @@ import { ADMIN_TABS } from '@/constants/admin.js'
 import { useLanguage } from '@/context/languageContext.js'
 import { formatDateTime, formatMoney } from '@/utils/format.js'
 import { AdminBookingDetailModal } from './AdminBookingDetailModal.jsx'
+import { AdminCompletionRateCard } from './AdminCompletionRateCard.jsx'
 
 export function AdminOverviewSection({
   data,
   activities = [],
+  completionStats = null,
   loading = false,
   onNavigateTab,
 }) {
@@ -156,7 +158,7 @@ export function AdminOverviewSection({
       </div>
 
       {/* 2. CÁC TÁC VỤ CẦN XỬ LÝ (Actionable Operational Widgets) */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {/* Đơn chờ thanh toán */}
         <div className="flex items-center justify-between rounded-2xl border border-amber-200/70 bg-amber-50/40 p-5">
           <div>
@@ -209,6 +211,13 @@ export function AdminOverviewSection({
             {isVi ? 'Gán Buddy ngay' : 'Assign Buddy'}
           </button>
         </div>
+
+        {/* Tỉ lệ hoàn thành đơn đặt */}
+        <AdminCompletionRateCard
+          stats={completionStats}
+          onViewCompleted={() => onNavigateTab(ADMIN_TABS.completed)}
+          className="md:col-span-2 xl:col-span-1"
+        />
       </div>
 
       {/* 3. BẢNG 5 ĐƠN ĐẶT CHỖ MỚI NHẤT (Dữ liệu thật 100% từ BE recentRegistrations) */}
