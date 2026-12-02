@@ -34,5 +34,5 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
     List<User> findByRole(UserRole role);
 
     List<User> findByStatus(UserStatus status);
-    long countByRole(UserRole role);
+    long countByRoleAndEmailVerifiedTrue(UserRole role);
 }

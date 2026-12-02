@@ -13,6 +13,7 @@
 9. Frontend gọi GET /api/payment/{paymentId} hoặc GET /api/v1/registrations/me để đọc trạng thái. Không tự xác nhận đã trả tiền từ URL success.
 10. Hết hạn chưa thanh toán: job mỗi 30 giây hủy đơn, trả chỗ/coupon đúng một lần và đổi payment pending thành EXPIRED.
 11. Booking xác nhận thành công: lưu mail chờ gửi trong cùng transaction; job gửi email thông tin chuyến đi và các Buddy tới người đặt. SMTP lỗi sẽ tự thử lại. Chi tiết: [BOOKING-EMAILS.md](BOOKING-EMAILS.md).
+12. Job mỗi 60 giây chuyển registration đã xác nhận thanh toán ở trạng thái BUDDY_ASSIGNED, CONFIRMED hoặc IN_PROGRESS sang COMPLETED khi đến hoặc qua giờ kết thúc ca (ngày/giờ Việt Nam). Xử lý cả ca đã kết thúc từ ngày trước khi backend tạm dừng. Giữ nguyên check-in; job đánh dấu vắng mặt vẫn chạy riêng. Không tự hoàn tất đơn chờ Buddy, chưa thanh toán, chờ đối soát hoặc đã hủy, hay ca/tour đã hủy.
 
 Không thêm giỏ hàng, gói tastings, phụ phí dịch vụ hay form thông tin liên hệ. Khách sạn/địa chỉ đón lưu tại pickupLocation.
 

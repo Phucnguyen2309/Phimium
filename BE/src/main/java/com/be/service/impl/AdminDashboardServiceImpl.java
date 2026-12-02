@@ -34,7 +34,7 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
     public AdminDashboardResponse getDashboardSummary() {
         BigDecimal totalRevenue = paymentRepository.sumAmountByStatus(PaymentStatus.PAID);
         long totalBookings = registrationRepository.count();
-        long totalUsers = userRepository.countByRole(UserRole.USER);
+        long totalUsers = userRepository.countByRoleAndEmailVerifiedTrue(UserRole.USER);
         long activeBuddies = buddyRepository.countByStatus(BuddyStatus.ACTIVE);
         long pendingPayments = registrationRepository.countByStatus(RegistrationStatus.PENDING_PAYMENT);
         long waitingForBuddy = registrationRepository.countByStatus(RegistrationStatus.WAITING_FOR_BUDDY);

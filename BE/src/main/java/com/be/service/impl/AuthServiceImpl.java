@@ -4,7 +4,6 @@ import com.be.service.JwtService;
 import com.be.dto.request.*;
 import com.be.dto.response.*;
 import com.be.entity.User;
-import com.be.enums.UserRole;
 import com.be.exception.*;
 import com.be.repository.UserRepository;
 import com.be.service.*;
@@ -40,14 +39,8 @@ public class AuthServiceImpl implements AuthService {
     public RegisterResponse register(RegisterRequest request) {
         String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
         String phone = request.getPhone().trim();
-        if (userRepo.existsByEmail(email)) throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
-        if (userRepo.existsByPhone(phone)) throw new AppException(ErrorCode.PHONE_ALREADY_EXISTS);
-        User user = User.builder().email(email).password(passwordEncoder.encode(request.getPassword()))
-                .fullName(request.getFullName().trim()).birthday(request.getBirthday()).phone(phone)
-                .role(UserRole.USER).emailVerified(false).profileCompleted(true).build();
-        userRepo.saveAndFlush(user);
-        emailOtpService.sendOtp(user);
-        return new RegisterResponse(user.getEmail(), user.getFullName(), user.getPhone());
+        emailOtpService.sendRegistrationOtp(request);
+        return new RegisterResponse(email, request.getFullName().trim(), phone);
     }
 
     @Override

@@ -39,6 +39,7 @@ public class UserServiceImpl implements UserService {
 
         Page<User> users = userRepository.findAll((root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.isTrue(root.get("emailVerified")));
 
             if (role != null) {
                 predicates.add(cb.equal(root.get("role"), role));

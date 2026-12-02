@@ -6,6 +6,16 @@ Chỉ sửa backend. Một entity/table User/users lưu password (BCrypt, nullab
 
 LOCAL: register → OTP → login. GOOGLE: xác minh ID token → tìm googleSub trước email → yêu cầu hoàn tất hồ sơ hoặc trả token. Trùng email với tài khoản LOCAL trả ACCOUNT_LINK_REQUIRED, không tự liên kết. Link yêu cầu ACCESS JWT và Google email trùng tài khoản hiện tại.
 
+## Đăng ký chỉ tạo tài khoản sau OTP (01/12/2026)
+
+- `POST /api/auth/register` chỉ lưu thông tin vào `pending_registrations` và gửi OTP, chưa tạo bản ghi `users`. Mật khẩu và OTP được lưu dưới dạng BCrypt hash. Response giữ nguyên các trường dữ liệu; message yêu cầu xác thực email để hoàn tất đăng ký.
+- `POST /api/auth/verify-otp` kiểm tra mã còn hạn và số lần nhập sai, kiểm tra lại số điện thoại, rồi mới tạo User với `email_verified=true`, `profile_completed=true`, `status=ACTIVE`. Tạo User và xóa bản ghi chờ nằm trong cùng transaction. Đăng ký chưa xác thực không thể đăng nhập.
+- OTP có hạn 5 phút, tối đa 5 lần sai. Lần nhập sai vẫn được commit khi API trả lỗi. Giữ bản ghi hết hạn để có thể gửi lại mã. Gửi lại mã hoặc đăng ký lại cùng email phải chờ 60 giây; đăng ký lại sau cooldown cập nhật hồ sơ chờ và thay OTP, không tạo thêm tài khoản. Số điện thoại chưa bị giữ chỗ bởi các bản ghi chờ; chỉ tài khoản đã tạo mới chiếm số điện thoại.
+- Các User chưa xác thực được tạo bởi phiên bản cũ tiếp tục dùng `email_otps` để verify/resend. Không tự xóa hoặc tự xác thực các tài khoản cũ. Danh sách quản trị và số lượng người dùng trên dashboard chỉ tính User đã xác thực; nâng cấp Buddy từ chối User chưa xác thực.
+- Hibernate `ddl-auto=update` hiện có tạo thêm bảng `pending_registrations` khi backend khởi động lại. Không sửa dữ liệu thật trong lần thay đổi này. Request/body các API giữ nguyên, frontend tiếp tục luồng register → verify-otp → login.
+
+Kiểm tra cập nhật: `mvn -B -o test` chạy 16 test `RegistrationOtpTests` trên H2 tạm với transaction thật, không dùng database cấu hình trong `.env`, không gửi SMTP hay gọi Google thật. Bộ test kiểm tra tài khoản chỉ xuất hiện sau OTP đúng, OTP sai/hết hạn, cooldown, đăng ký lại, tranh chấp số điện thoại, rollback khi SMTP lỗi, đăng nhập và khả năng xử lý các bản ghi cũ. Surefire nạp Mockito agent khi khởi động JVM test để không cần self-attach trên JDK mới.
+
 ## Điểm sai/thiếu trong SRS và code cũ
 
 - SRS giả định đã có refresh JWT; thực tế chỉ có generateToken/access token. Đã bổ sung refresh JWT và POST /api/auth/refresh, dùng thời hạn spring.jwt.refresh-expiration hiện có (7 ngày).
@@ -88,7 +98,7 @@ Google auth trả một trong AUTHENTICATED, PROFILE_REQUIRED, ACCOUNT_LINK_REQU
 ## Transaction và giới hạn hiện tại
 
 - Register/save OTP nằm trong transaction; SMTP lỗi sẽ rollback database. SMTP và database không phải distributed transaction: email có thể đã gửi nếu commit database thất bại sau đó (giữ workflow gửi mail đồng bộ hiện tại).
-- Lock User khi verify/resend OTP, hoàn tất hồ sơ và link; unique indexes bảo vệ race giữa các tài khoản. Vi phạm constraint do race trả HTTP 409 theo wrapper hiện có.
+- Lock bản ghi đăng ký chờ khi register lại/verify/resend; với User cũ vẫn lock User khi verify/resend OTP. Hoàn tất hồ sơ và link cũng lock User; unique indexes bảo vệ race giữa các tài khoản. Vi phạm constraint do race trả HTTP 409 theo wrapper hiện có.
 - OTP sai tối đa 5 lần; record bị khóa được giữ để không vượt cooldown resend 60 giây. Resend thay hash, reset attempts; verify thành công xóa OTP.
 - Giữ blacklist logout trong RAM như kiến trúc cũ: chỉ thu hồi access token được gửi, không thu hồi refresh token hoặc toàn bộ phiên; mất blacklist khi restart, không chia sẻ giữa nhiều instance. Client cần xóa cả access/refresh khi logout. Refresh không có rotation/reuse detection; muốn logout thu hồi toàn bộ phiên cần thêm persistent session/revocation, ngoài SRS này.
 - Không chạy Google thật hoặc gửi Brevo thật trong test; các tích hợp này cần kiểm tra với môi trường triển khai.
