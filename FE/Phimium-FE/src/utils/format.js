@@ -113,3 +113,14 @@ export const formatDDMMYYYY = (value, fallback = '—') => {
   const year = d.getFullYear()
   return `${day}-${month}-${year}`
 }
+
+/** 42.5 -> "42,5%" (vi) / "42.5%" (en) */
+export const formatPercent = (value, fractionDigits = 1) => {
+  const number = Number(value ?? 0)
+  const safeNumber = Number.isFinite(number) ? number : 0
+
+  return `${safeNumber.toLocaleString(getLocale(), {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: fractionDigits,
+  })}%`
+}

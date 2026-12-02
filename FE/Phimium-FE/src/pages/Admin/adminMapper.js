@@ -158,11 +158,32 @@ export const mapAdminBooking = (item) => {
     buddyId,
     pickupLocation: booking?.pickupLocation || '',
     checkInStatus: booking?.checkInStatus || null,
+    checkedInAt: booking?.checkedInAt || '',
   }
 }
 
 export const mapAdminBookingsResponse = (response) =>
   getResponseList(response).map(mapAdminBooking)
+
+// Số phần tử của Spring Data Page (totalElements). null khi request lỗi.
+const getPageTotal = (response) => {
+  const pageData = getResponseData(response)
+  if (pageData == null) return null
+  if (pageData?.totalElements != null) return Number(pageData.totalElements)
+  return safeList(pageData).length
+}
+
+// Tỉ lệ hoàn thành = số đơn COMPLETED / tổng số đơn đăng ký (tính theo %)
+export const mapCompletionStats = ({ totalResponse, completedResponse, cancelledResponse }) => {
+  const total = getPageTotal(totalResponse)
+  const completed = getPageTotal(completedResponse)
+  if (total == null || completed == null) return null
+
+  const cancelled = getPageTotal(cancelledResponse) ?? 0
+  const rate = total > 0 ? Math.round((completed / total) * 1000) / 10 : 0
+
+  return { total, completed, cancelled, rate }
+}
 
 // BuddyResponse: buddyId, userId, fullName, bio, experience, introduction, avatarUrl, averageRating, totalReviews
 // NOTE: BuddyMapper.toResponse() trong BE KHÔNG map status field → item.status luôn undefined

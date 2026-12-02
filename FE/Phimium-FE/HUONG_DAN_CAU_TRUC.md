@@ -292,6 +292,7 @@ navigate(ROUTES.userDashboard, { state: { activeTab: 'GROUPS' } })
 | `formatDate(value, fallback?)` | `utils/format.js` | `"10/07/2026"` |
 | `formatTimeRange(start, end, { fallback, weekday, separator })` | `utils/format.js` | `"10 thg 7, 2026, 09:00 - 11:00"` |
 | `formatEnumLabel(value, fallback?)` | `utils/format.js` | `"BOARD_GAME"` → `"Board Game"` |
+| `formatPercent(value, fractionDigits?)` | `utils/format.js` | `42.5` → `"42,5%"` (vi) / `"42.5%"` (en) |
 | `safeList(value)` | `utils/response.js` | luôn trả về mảng |
 | `getResponseList(response)` | `utils/response.js` | lấy mảng từ `data` / `data.data` / `data.content` |
 | `getResponseData(response)` | `utils/response.js` | lấy object từ `data` / `data.data` |

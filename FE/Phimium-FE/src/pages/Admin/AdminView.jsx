@@ -9,6 +9,7 @@ import { AdminActivitiesSection } from './components/AdminActivitiesSection.jsx'
 import { AdminAssignBuddyModal } from './components/AdminAssignBuddyModal.jsx'
 import { AdminBookingsSection } from './components/AdminBookingsSection.jsx'
 import { AdminBuddiesSection } from './components/AdminBuddiesSection.jsx'
+import { AdminCompletedBookingsSection } from './components/AdminCompletedBookingsSection.jsx'
 import { AdminConfirmModal } from './components/AdminConfirmModal.jsx'
 import { AdminCouponModal } from './components/AdminCouponModal.jsx'
 import { AdminCouponsSection } from './components/AdminCouponsSection.jsx'
@@ -21,10 +22,11 @@ import { AdminToastNotification } from './components/AdminToastNotification.jsx'
 import { AdminUsersSection } from './components/AdminUsersSection.jsx'
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher.jsx'
 
-const GET_TAB_TITLES = (isVi) => ({
+const GET_TAB_TITLES = (isVi, t) => ({
   [ADMIN_TABS.overview]: 'Dashboard',
   [ADMIN_TABS.activities]: isVi ? 'Quản lý Tour & Hoạt động' : 'Manage Tours & Activities',
   [ADMIN_TABS.bookings]: isVi ? 'Quản lý Đơn đặt chỗ' : 'Manage Bookings',
+  [ADMIN_TABS.completed]: t('admin.completed.pageHeading'),
   [ADMIN_TABS.buddies]: isVi ? 'Quản lý Hướng dẫn viên (Buddy)' : 'Manage Tour Guides (Buddies)',
   [ADMIN_TABS.users]: isVi ? 'Quản lý Người dùng' : 'Manage Users',
   [ADMIN_TABS.coupons]: isVi ? 'Quản lý Mã giảm giá (Coupon)' : 'Manage Discount Coupons',
@@ -45,6 +47,8 @@ export function AdminView({
   coupons,
   payments,
   feedbacks,
+  completedBookings,
+  completionStats,
   isActivityModalOpen,
   setIsActivityModalOpen,
   handleCreateActivity,
@@ -102,12 +106,16 @@ export function AdminView({
   handleBookingSizeChange,
   handleBookingFiltersChange,
 
+  completedPagination,
+  handleCompletedPageChange,
+  handleCompletedSizeChange,
+
   buddyFilters,
   handleBuddyFiltersChange,
 }) {
   const { t, language } = useLanguage()
   const isVi = language === 'vi'
-  const tabTitles = GET_TAB_TITLES(isVi)
+  const tabTitles = GET_TAB_TITLES(isVi, t)
   const { logout } = useAuth()
   const navigate = useNavigate()
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
@@ -227,6 +235,7 @@ export function AdminView({
             <AdminOverviewSection
               data={dashboardData}
               activities={activities}
+              completionStats={completionStats}
               loading={loading}
               onNavigateTab={handleSelectTab}
             />
@@ -255,6 +264,18 @@ export function AdminView({
               onFiltersChange={handleBookingFiltersChange}
               onConfirmPayment={handleConfirmPayment}
               onAssignBuddy={handleAssignBuddy}
+            />
+          )}
+
+          {activeTab === ADMIN_TABS.completed && (
+            <AdminCompletedBookingsSection
+              bookings={completedBookings}
+              completionStats={completionStats}
+              loading={loading}
+              error={error}
+              pagination={completedPagination}
+              onPageChange={handleCompletedPageChange}
+              onSizeChange={handleCompletedSizeChange}
             />
           )}
 
