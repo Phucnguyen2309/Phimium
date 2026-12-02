@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -58,6 +59,24 @@ public interface RegistrationRepository extends JpaRepository<Registration, UUID
     List<Registration> findByGroup(ActivityGroup group);
 
     List<Registration> findByStatus(RegistrationStatus status);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("""
+    UPDATE Registration r
+    SET r.status = com.be.enums.RegistrationStatus.COMPLETED
+    WHERE r.status IN (com.be.enums.RegistrationStatus.BUDDY_ASSIGNED,
+                       com.be.enums.RegistrationStatus.CONFIRMED,
+                       com.be.enums.RegistrationStatus.IN_PROGRESS)
+      AND r.paymentConfirmedAt IS NOT NULL
+      AND r.departure.departureId IN (
+          SELECT d.departureId FROM ActivityDeparture d
+          WHERE d.status <> com.be.enums.DepartureStatus.CANCELLED
+            AND d.activity.status <> com.be.enums.ActivityStatus.CANCELLED
+            AND (d.departureDate < :today
+                 OR (d.departureDate = :today AND d.endTime <= :now))
+      )
+    """)
+    int completeEndedRegistrations(@Param("today") LocalDate today, @Param("now") LocalTime now);
 
     @Query("""
     SELECT r FROM Registration r

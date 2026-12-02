@@ -55,6 +55,10 @@ public class BuddyServiceImpl implements BuddyService {
                         new AppException(ErrorCode.USER_NOT_FOUND)
                 );
 
+        if (!user.isEmailVerified()) {
+            throw new AppException(ErrorCode.EMAIL_NOT_VERIFIED);
+        }
+
         if (user.getRole() == UserRole.BUDDY) {
             throw new AppException(ErrorCode.USER_ALREADY_BUDDY);
         }

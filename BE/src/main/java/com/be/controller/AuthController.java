@@ -108,7 +108,7 @@ public class AuthController {
     public ResponseEntity<ApiResponse<RegisterResponse>> register(
            @Valid @RequestBody RegisterRequest registerRequest){
           RegisterResponse registerResponse = authService.register(registerRequest);
-          return ResponseEntity.ok(ApiResponse.success("Register Successfully", registerResponse));
+          return ResponseEntity.ok(ApiResponse.success("OTP sent. Verify your email to complete registration", registerResponse));
     }
 
     @PostMapping("/login")
