@@ -69,5 +69,14 @@ jobs:
           cd /opt/phimium
           sudo -n /usr/bin/docker compose up -d --build --no-deps backend
 
-          sudo -n /usr/bin/docker compose ps backend
+          for attempt in $(seq 1 30); do
+            if curl -fsS --connect-timeout 3 --max-time 5 -o /dev/null \
+              http://127.0.0.1:8080/api/matching/tags; then
+              echo "Backend API is ready"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Backend API did not become ready after deployment" >&2
+          exit 1
           REMOTE
