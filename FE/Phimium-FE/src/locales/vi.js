@@ -683,7 +683,7 @@ const vi = {
     completion: {
       title: 'Tỉ lệ hoàn thành',
       calculating: 'Đang tính...',
-      detail: '{completed}/{total} đơn đã hoàn thành · {cancelled} đơn đã hủy',
+      detail: '{completed}/{ended} đơn đã kết thúc là hoàn thành · {cancelled} đơn đã hủy',
       unavailable: 'Chưa đủ dữ liệu để tính tỉ lệ hoàn thành',
       viewCompleted: 'Xem đơn',
     },

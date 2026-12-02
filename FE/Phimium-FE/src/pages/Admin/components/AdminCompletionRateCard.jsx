@@ -1,7 +1,7 @@
 import { useLanguage } from '@/context/languageContext.js'
 import { formatPercent } from '@/utils/format.js'
 
-// Thẻ tỉ lệ hoàn thành: số đơn COMPLETED / tổng số đơn đăng ký
+// Thẻ tỉ lệ hoàn thành: COMPLETED / (COMPLETED + CANCELLED) – chỉ tính đơn đã kết thúc
 export function AdminCompletionRateCard({
   stats = null,
   loading = false,
@@ -52,7 +52,7 @@ export function AdminCompletionRateCard({
           {hasStats
             ? t('admin.completion.detail', {
                 completed: stats.completed,
-                total: stats.total,
+                ended: stats.ended,
                 cancelled: stats.cancelled,
               })
             : t('admin.completion.unavailable')}

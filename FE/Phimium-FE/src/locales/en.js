@@ -683,7 +683,7 @@ const en = {
     completion: {
       title: 'Completion Rate',
       calculating: 'Calculating...',
-      detail: '{completed}/{total} bookings completed · {cancelled} cancelled',
+      detail: '{completed} of {ended} finished bookings completed · {cancelled} cancelled',
       unavailable: 'Not enough data to calculate the completion rate',
       viewCompleted: 'View',
     },
