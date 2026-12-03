@@ -25,6 +25,8 @@ Không có Gemini: request chỉ dùng trường có cấu trúc vẫn chạy, t
 
 Khi API trả `6002`, xem console BE ở thời điểm gọi matching. Log `Gemini matching HTTP status ...` ghi HTTP status và thông báo lỗi của provider; log `Gemini matching timeout` ghi timeout thực tế; log `Gemini matching connection error` ghi loại lỗi kết nối. `stage=extract` là bước hiểu câu nhập, `stage=rank` là bước xếp hạng tour/Buddy. Log không ghi request/header hoặc nội dung response thành công; API key trong thông báo lỗi provider được che. Không tăng timeout hay đổi model trước khi xác định dòng lỗi tương ứng.
 
+Lỗi `400 INVALID_ARGUMENT` với thông báo `schema ... too many states for serving` ở `stage=rank` xảy ra khi schema quá phức tạp, đặc biệt do giới hạn độ dài trên các mảng lồng nhau. Schema xếp hạng chỉ mô tả cấu trúc, trường bắt buộc và enum; giới hạn số lựa chọn được gửi qua system instruction. BE kiểm tra lại số lựa chọn, tối đa 12 mục bằng chứng mỗi lựa chọn, 3 trích dẫn mỗi mục và 800 ký tự mỗi trích dẫn. Kiểm chứng ID, Buddy và trích dẫn nguyên văn từ dữ kiện tour vẫn thực hiện trước khi lưu đề xuất. Xem [hướng dẫn structured output của Gemini](https://aistudio.google.com/docs/structured-output#simplifying-complex-schemas). Cần build/deploy lại BE để áp dụng sửa schema.
+
 ## API dữ liệu
 
 Mọi response dùng wrapper hiện có `ApiResponse`: dữ liệu nằm trong `data`. Access token/cookie đăng nhập theo hệ thống hiện có.
